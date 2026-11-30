@@ -2,7 +2,7 @@
 
 **AI-assisted invoice review with human oversight.**
 
-ClearDesk AI is a hackathon prototype designed to help small businesses review invoice information, identify missing details and potential inconsistencies, and organize review work before a person makes a decision.
+ClearDesk AI is a prototype built for the Meta Global AI Developer Hackathon. It is designed to help small businesses review invoice information, identify missing details and potential inconsistencies, and organize review work before a person makes a decision.
 
 ## Features
 
@@ -16,15 +16,20 @@ ClearDesk AI is a hackathon prototype designed to help small businesses review i
 
 ## Technology
 
-- React
-- TypeScript
-- Vite
-- Node.js and Express
-- Meta Model API integration through the backend
+- React 19, TypeScript and Vite 8 (frontend)
+- Node.js and Express 5 (backend, [`server/index.js`](server/index.js))
+- Meta Model API (`https://api.meta.ai/v1/responses`, model `muse-spark-1.3`), called only from the backend
+
+## How it works
+
+1. You add invoice text to the document queue (paste it, or load a `.txt` / `.csv` file).
+2. The frontend sends the text to the local backend at `POST /api/analyze`.
+3. The backend wraps it in instructions that treat the document as untrusted evidence, calls the Meta Model API with your server-side key, and returns a structured verification report.
+4. You review the findings, check duplicate-text warnings, and mark the document as reviewed. Queue and review state stay in your browser's local storage.
 
 ## Requirements
 
-- Node.js and npm.
+- Node.js 20.19+ or 22.12+ (the Vite 8 minimum) and npm.
 - A valid Meta Model API key with access to the configured model.
 
 ## Getting started
@@ -32,6 +37,8 @@ ClearDesk AI is a hackathon prototype designed to help small businesses review i
 ### 1. Install dependencies
 
 ```bash
+git clone https://github.com/Alafedoyinsola/cleardesk-ai.git
+cd cleardesk-ai
 npm install
 ```
 
@@ -53,7 +60,7 @@ Open a terminal in the project folder and run:
 node ./server/index.js
 ```
 
-The backend runs at `http://localhost:3001` by default.
+The backend always listens on `http://localhost:3001` (the port is fixed in `server/index.js`) and only accepts browser requests from `http://localhost:5173` (CORS). Keep Vite on its default port, or update both values in `server/index.js` and the frontend's API URL in `src/App.tsx`.
 
 Health check: `http://localhost:3001/api/health`
 
@@ -82,6 +89,9 @@ npm run lint
 | POST | `/api/analyze` | Accepts document text and returns AI-assisted analysis |
 
 ## Current limitations
+
+- Local development only: the frontend calls `http://localhost:3001` directly, so a hosted deployment needs those URLs and the CORS origin changed first.
+- No automated tests yet; checks are ESLint and the TypeScript build.
 
 - Automatic text analysis supports `.txt` and `.csv` inputs.
 - PDF and image files are not automatically extracted or analyzed in the current prototype.
